@@ -7,6 +7,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
 
 public class RobotHardware {
@@ -41,6 +42,14 @@ public class RobotHardware {
     ///////////////////     STATIC VARIABLES     ///////////////////////
     // goBILDA 1:1 motor Encoder Resolution at Output Shaft
     public static final double flywheel_TICKS_PER_REV = 28.0;
+    public static final int LAUNCHER_TARGET_VELOCITY = 1250;
+    public static final int LAUNCHER_MIN_VELOCITY = 1200;
+
+
+    //Position for Servos for Pollen and Nectar
+    public static final double Nectar_Size = 0.48;
+    public static final double Pollen_Size = 0.27;
+
 
 
     //////////////////////////    INITIALIZE ALL HARDWARE    /////////////////////////////
@@ -61,6 +70,8 @@ public class RobotHardware {
         // Servos
         AL = hardwareMap.get(Servo.class,"AL");
         AR = hardwareMap.get(Servo.class,"AR");
+        SL = hardwareMap.get(Servo.class,"SL");
+        SR = hardwareMap.get(Servo.class,"SR");
 
 
 
@@ -87,10 +98,14 @@ public class RobotHardware {
         //Directions
         AL.setDirection(Servo.Direction.REVERSE);
         AR.setDirection(Servo.Direction.FORWARD);
+        SL.setDirection(Servo.Direction.FORWARD);
+        SR.setDirection(Servo.Direction.REVERSE);
 
         //Starting position
         AL.setPosition(-0.9); // FTC servo positions must be 0.0 to 1.0; verify desired start
         AR.setPosition(-0.9); // Verify desired start position
+        SL.setPosition(Pollen_Size);  //Variables are up in static Variables
+        SR.setPosition(Pollen_Size);  //Variables are up in static Variables
 
 
         // Turret: start stopped, brake when power is released.
@@ -103,12 +118,15 @@ public class RobotHardware {
         // flywheel Configuration
         flywheel.setDirection(DcMotor.Direction.FORWARD);
 
+
         //Set Brake Behavior - This allows the flywheel to gradually slow down instead of immediately breaking
         flywheel.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
 
         // Encoder mode lets the motor controller regulate requested velocity.
         /////  NEEDED TO USE VELOCITY FEEDBACK /////
         flywheel.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        flywheel.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,
+                new PIDFCoefficients(40, 0, 0, 12.5));
 
         // Sets the flywheel Starting Velocity to 0 so it starts stopped.
         flywheel.setVelocity(0);

@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
@@ -8,8 +9,9 @@ import org.firstinspires.ftc.teamcode.SharedClasses.MecanumDrive_Smooth;
 import org.firstinspires.ftc.teamcode.SharedClasses.RobotHardware;
 
 
-@TeleOp(name = "TeleOp", group = "Robot")
-//@Disabled
+@Disabled
+@TeleOp(name = "TeleOp No Camera", group = "Robot")
+
 public class Teleop_NoCamera extends OpMode {
     //Import Hardware Class & Mecanum Drive Class
     RobotHardware robot = new RobotHardware();

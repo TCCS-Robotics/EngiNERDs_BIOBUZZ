@@ -1,5 +1,8 @@
 package org.firstinspires.ftc.teamcode;
 
+import static org.firstinspires.ftc.teamcode.SharedClasses.RobotHardware.Nectar_Size;
+import static org.firstinspires.ftc.teamcode.SharedClasses.RobotHardware.Pollen_Size;
+
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
@@ -125,6 +128,16 @@ public class Teleop extends OpMode {
         AprilTagTargeting_Turret.AimResult aim = targeting.calculate(alliance, aimMode);
         double turretPower = gamepad2.right_bumper && aim.valid ? aim.motorPower : 0.0;
         robot.turret.setPower(turretPower);
+
+        //Slider use gamepad 2 left Stick
+        if (gamepad2.dpad_right) {
+            robot.SR.setPosition(Nectar_Size);
+            robot.SL.setPosition(Nectar_Size);
+        }
+        if (gamepad2.dpad_left){
+            robot.SR.setPosition(Pollen_Size);
+            robot.SL.setPosition(Pollen_Size);
+        }
 
 
 /////////////////////////////////////////////////////////////////////////////////////

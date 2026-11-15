@@ -1,12 +1,13 @@
 package org.firstinspires.ftc.teamcode.TESTING;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.SharedClasses.MecanumDrive;
 import org.firstinspires.ftc.teamcode.SharedClasses.RobotHardware;
 
-//@Disabled
+@Disabled
 @TeleOp(name = "Limelight Chassis Aim Test", group = "Vision")
 public class Chassis_Aim_Test extends LinearOpMode {
     @Override public void runOpMode() {

@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.TESTING;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
@@ -7,6 +8,7 @@ import org.firstinspires.ftc.teamcode.SharedClasses.AprilTagTargeting_Turret;
 import org.firstinspires.ftc.teamcode.SharedClasses.MecanumDrive;
 import org.firstinspires.ftc.teamcode.SharedClasses.RobotHardware;
 
+@Disabled
 @TeleOp(name = "Limelight Turret Aim Test", group = "Vision")
 public class Turret_Aim_Test extends LinearOpMode {
     @Override public void runOpMode() {
