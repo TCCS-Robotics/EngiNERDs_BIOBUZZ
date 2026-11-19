@@ -10,7 +10,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.SharedClasses.MecanumDrive_Smooth;
 import org.firstinspires.ftc.teamcode.SharedClasses.RobotHardware;
 import org.firstinspires.ftc.teamcode.SharedClasses.AprilTagTargeting_Turret;
-
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 @TeleOp(name = "TeleOp", group = "Robot")
 //@Disabled
@@ -22,9 +22,34 @@ public class Teleop extends OpMode {
     private AprilTagTargeting_Turret.Alliance alliance = AprilTagTargeting_Turret.Alliance.RED; // Default if no selection is made
     private AprilTagTargeting_Turret.AimMode aimMode = AprilTagTargeting_Turret.AimMode.CLUSTER_CENTER;
 
+    private boolean previousY = false;
+
     //Variables
     private boolean previousResetButton = false;
 
+    ///////////////// COLOR SENSOR & SERVO VARIABLES /////////////////
+
+// Tracks Y button so one press = one scan
+    private boolean previousColorY = false;
+
+    // Last detected color
+    private String detectedColor = "NONE";
+
+    // Minimum combined RGB reading
+    private static final int MIN_COLOR_TOTAL = 30;
+
+    // Separate timer for AR and AL
+    private final ElapsedTime arAlTimer = new ElapsedTime();
+
+    // Whether AR and AL are waiting to move
+    private boolean arAlWaiting = false;
+
+    // Target positions for AR and AL
+    private double targetAR = 0.5;
+    private double targetAL = 0.5;
+
+    // Delay before AR and AL move
+    private static final double AR_AL_DELAY = 0.5;
     /////////////////////     VARIABLES for Velocity Stepper     /////////////////////
     // These variables live OUTSIDE loop() so their values survive each loop.
 
@@ -58,6 +83,7 @@ public class Teleop extends OpMode {
         drive = new MecanumDrive_Smooth(robot);
         targeting = new AprilTagTargeting_Turret(robot.limelight);
         robot.limelight.pipelineSwitch(0); // AprilTag pipeline; verify pipeline number.
+
 
    }
 
@@ -106,10 +132,10 @@ public class Teleop extends OpMode {
             robot.AL.setPosition(-0.9);
             robot.AR.setPosition(-0.9);
         }
-        if (gamepad2.y) {  // Raised Position
+        /*if (gamepad2.y) {  // Raised Position
             robot.AL.setPosition(0.25);
             robot.AR.setPosition(0.25);
-        }
+        }*/
 /////////////////////////////////////////////////////////////////////////////////////
 //////////////////             Turret & Slider                      /////////////////////
 ///////////////////////////////////////////////////////////////////////////////////
@@ -130,7 +156,7 @@ public class Teleop extends OpMode {
         robot.turret.setPower(turretPower);
 
         //Slider use gamepad 2 left Stick
-        if (gamepad2.dpad_right) {
+       if (gamepad2.dpad_right) {
             robot.SR.setPosition(Nectar_Size);
             robot.SL.setPosition(Nectar_Size);
         }
@@ -205,6 +231,85 @@ public class Teleop extends OpMode {
 
 
 
+///////////////// COLOR SENSOR & SERVO CONTROL /////////////////
+
+// Check Gamepad 2 Y
+        boolean colorYPressed = gamepad2.y;
+
+// Only scan once per Y button press
+        if (colorYPressed && !previousColorY) {
+
+            // Read REV Color Sensor V3
+            int red = robot.colorSensor.red();
+            int green = robot.colorSensor.green();
+            int blue = robot.colorSensor.blue();
+
+            int total = red + green + blue;
+
+            // Default to NECTAR if color is UNKNOWN
+            double selectedPosition = robot.Pollen_Size;
+
+            // Identify color
+            if (total < MIN_COLOR_TOTAL) {
+
+                detectedColor = "UNKNOWN";
+
+            } else if (red > blue * 1.5 &&
+                    green > blue * 1.5 &&
+                    green > red * 0.45) {
+
+                // YELLOW = POLLEN
+                detectedColor = "YELLOW";
+
+            } else if (red > green * 1.4 &&
+                    red > blue * 1.5) {
+
+                // RED = NECTAR
+                detectedColor = "RED";
+                selectedPosition = robot.Nectar_Size;
+
+            } else if (blue > red * 1.3 &&
+                    blue > green * 1.2) {
+
+                // BLUE = NECTAR
+                detectedColor = "BLUE";
+                selectedPosition = robot.Nectar_Size;
+
+            } else {
+
+                // UNKNOWN = POLLEN
+                detectedColor = "UNKNOWN";
+            }
+
+            // Move SR and SL immediately to the correct size
+            robot.SR.setPosition(selectedPosition);
+            robot.SL.setPosition(selectedPosition);
+
+            // Schedule AR and AL to move after 0.5 seconds
+            // Set target positions for AR and AL
+            targetAR = 0.25;
+            targetAL = 0.25;
+
+// Start the 0.5-second delay
+            arAlWaiting = true;
+            arAlTimer.reset();
+
+        } // CLOSES the Y button if statement
+
+// Save button state
+        previousColorY = colorYPressed;
+
+///////////////// DELAYED AR AND AL MOVEMENT /////////////////
+
+// Runs every loop, but moves only after 0.5 seconds
+        if (arAlWaiting && arAlTimer.seconds() >= AR_AL_DELAY) {
+
+            robot.AR.setPosition(targetAR);
+            robot.AL.setPosition(targetAL);
+
+            // Stop waiting after movement
+            arAlWaiting = false;
+        }
 
 
 
@@ -239,6 +344,19 @@ public class Teleop extends OpMode {
 
 ////////////////////////    TELEMETRY        //////////////////////////
 
+
+        ///////////////// COLOR SENSOR TELEMETRY /////////////////
+
+        telemetry.addData("Detected Color", detectedColor);
+        telemetry.addData("Red", robot.colorSensor.red());
+        telemetry.addData("Green", robot.colorSensor.green());
+        telemetry.addData("Blue", robot.colorSensor.blue());
+        telemetry.addData("SR Position", robot.SR.getPosition());
+        telemetry.addData("SL Position", robot.SL.getPosition());
+        telemetry.addData("AR Target", targetAR);
+        telemetry.addData("AL Target", targetAL);
+        telemetry.addData("AR/AL Waiting", arAlWaiting);
+        telemetry.addData("AR/AL Timer", "%.2f", arAlTimer.seconds());
         telemetry.addData("Hive alliance", alliance);
         telemetry.addData("Turret aim mode", aimMode);
         telemetry.addData("Turret aim status", aim.status);

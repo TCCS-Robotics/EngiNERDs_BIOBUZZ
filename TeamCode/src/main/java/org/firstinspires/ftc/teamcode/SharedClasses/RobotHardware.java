@@ -47,7 +47,7 @@ public class RobotHardware {
 
 
     //Position for Servos for Pollen and Nectar
-    public static final double Nectar_Size = 0.48;
+    public static final double Nectar_Size = 0.47;
     public static final double Pollen_Size = 0.27;
 
 
