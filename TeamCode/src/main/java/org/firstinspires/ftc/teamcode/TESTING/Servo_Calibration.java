@@ -16,17 +16,17 @@ public class Servo_Calibration extends LinearOpMode {
     private Servo servo1;
     private Servo servo2;
 
-    private double servo1Position = 0.3;
-    private double servo2Position = 0.3;
+    private double servo1Position = 0.0;
+    private double servo2Position = 0.0;
 
-    private static final double STEP = 0.01;
+    private static final double STEP = 0.05;
 
     // Set true if testing two servos
     private boolean useServo2 = true;
 
     // Direction settings
-    private boolean servo1Reversed = false;
-    private boolean servo2Reversed = true;
+    private boolean servo1Reversed = true;
+    private boolean servo2Reversed = false;
 
     // ==============================
     // BUTTON TRACKING
@@ -51,10 +51,10 @@ public class Servo_Calibration extends LinearOpMode {
         // HARDWARE INITIALIZATION
         // ==============================
 
-        servo1 = hardwareMap.get(Servo.class, "SL");
+        servo1 = hardwareMap.get(Servo.class, "AL");
 
         // Servo 2 is optional
-        servo2 = hardwareMap.tryGet(Servo.class, "SR");
+        servo2 = hardwareMap.tryGet(Servo.class, "AR");
 
         if (servo2 == null) {
             useServo2 = false;

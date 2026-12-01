@@ -10,6 +10,8 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
 
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+
 public class RobotHardware {
     //DcMotorEx has extended capabilities like velocity control
 
@@ -42,13 +44,17 @@ public class RobotHardware {
     ///////////////////     STATIC VARIABLES     ///////////////////////
     // goBILDA 1:1 motor Encoder Resolution at Output Shaft
     public static final double flywheel_TICKS_PER_REV = 28.0;
-    public static final int LAUNCHER_TARGET_VELOCITY = 1250;
+    public static final int flywheel_TARGET_VELOCITY = 2600;
     public static final int LAUNCHER_MIN_VELOCITY = 1200;
 
 
     //Position for Servos for Pollen and Nectar
-    public static final double Nectar_Size = 0.47;
+    public static final double Nectar_Size = 0.44;
     public static final double Pollen_Size = 0.27;
+
+    //Position for Servos for Lifting Arm
+    public static final double ARM_UP = 0.25;
+    public static final double ARM_DOWN = 0.0;
 
 
 
@@ -80,6 +86,11 @@ public class RobotHardware {
         limelight = hardwareMap.get(Limelight3A.class, "limelight");
         colorSensor = hardwareMap.get(RevColorSensorV3.class, "colorSensor");
 
+        //Odo Configuration
+        // Pinpoint odometry pod offsets
+        odo.setOffsets(28.575,165.10, DistanceUnit.MM);
+
+
         // Motor Directions
         frontLeftDrive.setDirection(DcMotor.Direction.REVERSE);
         backLeftDrive.setDirection(DcMotor.Direction.REVERSE);
@@ -102,8 +113,8 @@ public class RobotHardware {
         SR.setDirection(Servo.Direction.REVERSE);
 
         //Starting position
-        AL.setPosition(-0.9); // FTC servo positions must be 0.0 to 1.0; verify desired start
-        AR.setPosition(-0.9); // Verify desired start position
+        AL.setPosition(ARM_DOWN); // FTC servo positions must be 0.0 to 1.0; verify desired start
+        AR.setPosition(ARM_DOWN); // Verify desired start position
         SL.setPosition(Pollen_Size);  //Variables are up in static Variables
         SR.setPosition(Pollen_Size);  //Variables are up in static Variables
 

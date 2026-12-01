@@ -1,16 +1,18 @@
 package org.firstinspires.ftc.teamcode;
 
+import static org.firstinspires.ftc.teamcode.SharedClasses.RobotHardware.ARM_DOWN;
+import static org.firstinspires.ftc.teamcode.SharedClasses.RobotHardware.ARM_UP;
 import static org.firstinspires.ftc.teamcode.SharedClasses.RobotHardware.Nectar_Size;
 import static org.firstinspires.ftc.teamcode.SharedClasses.RobotHardware.Pollen_Size;
 
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.teamcode.SharedClasses.AprilTagTargeting_Turret;
 import org.firstinspires.ftc.teamcode.SharedClasses.MecanumDrive_Smooth;
 import org.firstinspires.ftc.teamcode.SharedClasses.RobotHardware;
-import org.firstinspires.ftc.teamcode.SharedClasses.AprilTagTargeting_Turret;
-import com.qualcomm.robotcore.util.ElapsedTime;
 
 @TeleOp(name = "TeleOp", group = "Robot")
 //@Disabled
@@ -54,13 +56,13 @@ public class Teleop extends OpMode {
     // These variables live OUTSIDE loop() so their values survive each loop.
 
     // START OF Velocity Toggling and Adjustment Variables
-    private static final double RPM_STEP = 100.0; // RPM changed per D-pad press
+    private static final double RPM_STEP = 25.0; // RPM changed per D-pad press
     private static final double MAX_RPM = 6000.0; // Adjustable upper safety limit
     private static final double READY_TOLERANCE = 0.05; // Within 5% of target
 
     // These values must persist between loop() calls; local loop variables reset
     // on every iteration and would not remember the selected speed or ON/OFF state.
-    private double targetRPM = 0.0; //Starting Target RPM
+    private double targetRPM = 2650.0; //Starting Target RPM
 
     // Remember the PREVIOUS button state to detect a NEW press (rising edge).
     private boolean previousUp = false; //Checks to see if D Pad UP Button is still held or was released and then pressed again
@@ -74,18 +76,20 @@ public class Teleop extends OpMode {
     private boolean previousA = false; //Checks to see if A button is still held or was released and then pressed again
     // END OF Velocity Toggling and Adjustment Variables
 
+    private boolean robotRelativeMode = false;
+    private boolean previousLeftBumper = false;
 
     @Override
     //////////////////////// Initialization //////////////////////////////
     public void init() {
-    //Initialize Hardware and Mecanum Drive Classes
+        //Initialize Hardware and Mecanum Drive Classes
         robot.init(hardwareMap);
         drive = new MecanumDrive_Smooth(robot);
         targeting = new AprilTagTargeting_Turret(robot.limelight);
         robot.limelight.pipelineSwitch(0); // AprilTag pipeline; verify pipeline number.
 
 
-   }
+    }
 
     // Called repeatedly while the Driver Hub shows INIT, before PLAY.
     @Override
@@ -129,12 +133,12 @@ public class Teleop extends OpMode {
         }
         // Servos to Lift and Lower Arm to move elemnts into Flywheel
         if (gamepad2.x && !gamepad2.left_bumper) {      // Lowered Position
-            robot.AL.setPosition(-0.9);
-            robot.AR.setPosition(-0.9);
+            robot.AL.setPosition(ARM_DOWN);
+            robot.AR.setPosition(ARM_DOWN);
         }
         /*if (gamepad2.y) {  // Raised Position
-            robot.AL.setPosition(0.25);
-            robot.AR.setPosition(0.25);
+            robot.AL.setPosition(ARM_UP);
+            robot.AR.setPosition(ARM_UP);
         }*/
 /////////////////////////////////////////////////////////////////////////////////////
 //////////////////             Turret & Slider                      /////////////////////
@@ -156,7 +160,7 @@ public class Teleop extends OpMode {
         robot.turret.setPower(turretPower);
 
         //Slider use gamepad 2 left Stick
-       if (gamepad2.dpad_right) {
+        if (gamepad2.dpad_right) {
             robot.SR.setPosition(Nectar_Size);
             robot.SL.setPosition(Nectar_Size);
         }
@@ -170,9 +174,9 @@ public class Teleop extends OpMode {
 //////////////////              Flywheel                       /////////////////////
 ///////////////////////////////////////////////////////////////////////////////////
 
-    /////////////////////////////////////////////////////////////////////////////
-    ///           Velocity Increase/Decrease using Dpad Up and Down          ///
-    ////////////////////////////////////////////////////////////////////////////
+        /////////////////////////////////////////////////////////////////////////////
+        ///           Velocity Increase/Decrease using Dpad Up and Down          ///
+        ////////////////////////////////////////////////////////////////////////////
         // Check TWO conditions:
         // 1. gamepad2.dpad_up/down is TRUE (the button is being pressed).
         // 2. !previousUp/Down is TRUE (the button was NOT pressed last loop).
@@ -287,8 +291,8 @@ public class Teleop extends OpMode {
 
             // Schedule AR and AL to move after 0.5 seconds
             // Set target positions for AR and AL
-            targetAR = 0.25;
-            targetAL = 0.25;
+            targetAR = ARM_UP;
+            targetAL = ARM_UP;
 
 // Start the 0.5-second delay
             arAlWaiting = true;
@@ -316,27 +320,38 @@ public class Teleop extends OpMode {
 /////////////////////////////////////////////////////////////////////////////////////
 ////////////////////////    Drive Code - Game Pad 1       //////////////////////////
 /////////////////////////////////////////////////////////////////////////////////////
-   // Back = Reset Position
+        // Back = Reset Position
         if (gamepad1.back && !previousResetButton) {
             robot.odo.resetPosAndIMU();
         }
         previousResetButton = gamepad1.back;
 
 
-    // Read gamepad 1
+        // Read gamepad 1
         double forward = -gamepad1.left_stick_y;
         double right = gamepad1.left_stick_x;
         double rotate = gamepad1.right_stick_x;
 
         // Slow mode while holding right trigger
         if (gamepad1.right_trigger > 0) {
-            drive.setMaxSpeed(0.10);
+            drive.setMaxSpeed(0.5);
         } else {
             drive.setMaxSpeed(1.0);
         }
 
-        // Left bumper switches to robot-relative
-        if (gamepad1.left_bumper) {
+        // Toggle driving mode when left bumper is pressed
+        boolean currentLeftBumper = gamepad1.left_bumper;
+
+// Only toggle once per button press
+        if (currentLeftBumper && !previousLeftBumper) {
+            robotRelativeMode = !robotRelativeMode;
+        }
+
+// Remember bumper state for next loop
+        previousLeftBumper = currentLeftBumper;
+
+// Drive using selected mode
+        if (robotRelativeMode) {
             drive.driveRobotRelative(forward, right, rotate);
         } else {
             drive.driveFieldRelative(forward, right, rotate);
