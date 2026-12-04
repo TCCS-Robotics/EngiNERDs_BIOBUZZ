@@ -50,7 +50,7 @@ public class BIOBUZZ_Auto extends LinearOpMode {
 
         ///////////////////// INITIALIZE /////////////////////
 
-        robot.init(hardwareMap);
+       ;
 
 
         // Start with loading arms lowered
