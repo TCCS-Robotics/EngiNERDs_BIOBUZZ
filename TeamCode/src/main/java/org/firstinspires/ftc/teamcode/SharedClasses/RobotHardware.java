@@ -88,7 +88,7 @@ public class RobotHardware {
 
         //Odo Configuration
         // Pinpoint odometry pod offsets
-        odo.setOffsets(28.575,165.10, DistanceUnit.MM);
+        odo.setOffsets(48.6,76.5, DistanceUnit.MM);
 
 
         // Motor Directions
