@@ -16,6 +16,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 
 // Shared hardware mapping and configuration.
+import org.firstinspires.ftc.teamcode.RR_Background.MecanumDrive;
 import org.firstinspires.ftc.teamcode.SharedClasses.RobotHardware;
 
 // Registers this autonomous program on the Driver Hub.
