@@ -5,7 +5,6 @@ import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.hardware.rev.RevColorSensorV3;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
@@ -21,6 +20,8 @@ public class RobotHardware {
     public DcMotor backLeftDrive;
     public DcMotor backRightDrive;
 
+    public DcMotor Swerve;
+
 
     //Mechanism Motors
     public DcMotor intake;
@@ -32,6 +33,7 @@ public class RobotHardware {
     public Servo AR;
     public Servo SL;
     public Servo SR;
+    public Servo Swervo;
 
 
 
@@ -60,12 +62,14 @@ public class RobotHardware {
 
     //////////////////////////    INITIALIZE ALL HARDWARE    /////////////////////////////
     public void init(HardwareMap hardwareMap) {
-
+        Swerve = hardwareMap.get(DcMotor.class,"Swerve");
+        /*
         // Drive Motors
         frontLeftDrive = hardwareMap.get(DcMotor.class, "motorFL");
         frontRightDrive = hardwareMap.get(DcMotor.class, "motorFR");
         backLeftDrive = hardwareMap.get(DcMotor.class, "motorBL");
         backRightDrive = hardwareMap.get(DcMotor.class, "motorBR");
+        Swerve = hardwareMap.get(DcMotor.class,"Swerve");
 
 
         // Mechanism Motors
@@ -78,9 +82,10 @@ public class RobotHardware {
         AR = hardwareMap.get(Servo.class,"AR");
         SL = hardwareMap.get(Servo.class,"SL");
         SR = hardwareMap.get(Servo.class,"SR");
+        */Swervo = hardwareMap.get(Servo.class,"Swervo");
 
 
-
+        /*
         // Sensors
         odo = hardwareMap.get(GoBildaPinpointDriver.class, "odo");
         limelight = hardwareMap.get(Limelight3A.class, "limelight");
@@ -98,11 +103,14 @@ public class RobotHardware {
         frontRightDrive.setDirection(DcMotor.Direction.FORWARD);
         backRightDrive.setDirection(DcMotor.Direction.FORWARD);
 
+        Swerve.setDirection(DcMotor.Direction.FORWARD);
+
         // Brake Mode
         frontLeftDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         frontRightDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         backLeftDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         backRightDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        Swerve.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
 
         // Servo Configuration
@@ -111,6 +119,7 @@ public class RobotHardware {
         AR.setDirection(Servo.Direction.FORWARD);
         SL.setDirection(Servo.Direction.FORWARD);
         SR.setDirection(Servo.Direction.REVERSE);
+        Swervo.setDirection(Servo.Direction.FORWARD);
 
         //Starting position
         AL.setPosition(ARM_DOWN); // FTC servo positions must be 0.0 to 1.0; verify desired start
@@ -147,7 +156,7 @@ public class RobotHardware {
 
         // Reset Odometry
         odo.resetPosAndIMU();
-
+    */
     }//Closes Initialization
 
 
