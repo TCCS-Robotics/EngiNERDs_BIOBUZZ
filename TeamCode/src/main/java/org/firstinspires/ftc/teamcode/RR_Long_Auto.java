@@ -1,6 +1,9 @@
 package org.firstinspires.ftc.teamcode;
 
 // Annotation used to indicate that a parameter cannot be null.
+import static org.firstinspires.ftc.teamcode.SharedClasses.RobotHardware.ARM_DOWN;
+import static org.firstinspires.ftc.teamcode.SharedClasses.RobotHardware.ARM_UP;
+
 import androidx.annotation.NonNull;
 
 // FTC Dashboard and Road Runner libraries.
@@ -8,6 +11,7 @@ import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.acmerobotics.roadrunner.Action;
 import com.acmerobotics.roadrunner.Pose2d;
 import com.acmerobotics.roadrunner.SequentialAction;
+import com.acmerobotics.roadrunner.Vector2d;
 import com.acmerobotics.roadrunner.ftc.Actions;
 
 // Standard FTC SDK libraries.
@@ -55,67 +59,52 @@ public class RR_Long_Auto extends LinearOpMode {
 
         // SequentialAction runs each action in order.
         // runBlocking waits until the sequence finishes or is interrupted.
-        try {
-            Actions.runBlocking(new SequentialAction(
+        robot.flywheel.setVelocity(1100);
+        sleep(3000);
+        robot.AL.setPosition(ARM_UP);
+        robot.AR.setPosition(ARM_UP);
+        sleep(500);
+        robot.AL.setPosition(ARM_DOWN);
+        robot.AR.setPosition(ARM_DOWN);
+        sleep(2000);
+        robot.AL.setPosition(ARM_UP);
+        robot.AR.setPosition(ARM_UP);
+        sleep(500);
+        robot.AL.setPosition(ARM_DOWN);
+        robot.AR.setPosition(ARM_DOWN);
+        sleep(2000);
+        robot.AL.setPosition(ARM_UP);
+        robot.AR.setPosition(ARM_UP);
+        sleep(500);
+        robot.AL.setPosition(ARM_DOWN);
+        robot.AR.setPosition(ARM_DOWN);
+        sleep(2000);
+        robot.AL.setPosition(ARM_UP);
+        robot.AR.setPosition(ARM_UP);
+        sleep(500);
+        robot.AL.setPosition(ARM_DOWN);
+        robot.AR.setPosition(ARM_DOWN);
+        robot.intake.setPower(-1);
 
-                    // STEP 1: Turn on the intake at full power.
-                    // The motor continues spinning after this action ends.
-                    new IntakeAction(robot.intake, 1.0),
+        Actions.runBlocking(new SequentialAction(
+                drive.actionBuilder(startPose)
+                        .strafeTo(new Vector2d(-40, 0))
+                        .build()
 
-                    // STEP 2: Drive forward to X = 64 inches.
-                    // lineToX uses an absolute X coordinate, not a distance.
-                    // build() converts the planned movement into an Action.
-                    drive.actionBuilder(startPose)
-                            .lineToX(64)
-                            .build(),
+        ));
+        robot.intake.setPower(0);
 
-                    // STEP 3: Stop the intake before returning.
-                    new IntakeAction(robot.intake, 0.0),
+        Actions.runBlocking(new SequentialAction(
+                drive.actionBuilder(startPose)
+                        .strafeTo(new Vector2d(-40, 83))
+                        .build()
+        ));
 
-                    // STEP 4: Return to X = 0 inches.
-                    // Start planning from the expected end of STEP 2.
-                    drive.actionBuilder(new Pose2d(64, 0, 0))
-                            .lineToX(0)
-                            .build()
-            ));
-        } finally {
-            // Cleanup: stop the intake when leaving the try block,
-            // whether the sequence finishes normally or is interrupted.
-            robot.intake.setPower(0);
-        }
-    }
 
     // ========== CUSTOM INTAKE ACTION ==========
 
     // Reusable Road Runner action for starting, stopping, or reversing
     // the intake. Static means it does not need the enclosing OpMode.
-    public static class IntakeAction implements Action {
 
-        // Store the motor reference and requested power.
-        // final means these values cannot be reassigned after construction.
-        private final DcMotor intake;
-        private final double power;
-
-        // Constructor: receives the motor and desired power (-1.0 to 1.0).
-        // Examples: 1.0 = full positive power, 0.0 = stop,
-        // -1.0 = full reverse power (relative to configured motor direction).
-        public IntakeAction(DcMotor intake, double power) {
-            this.intake = intake;
-            this.power = power;
-        }
-
-        // Road Runner calls run() when executing this action.
-        // The telemetry packet can carry data to FTC Dashboard.
-        @Override
-        public boolean run(@NonNull TelemetryPacket telemetryPacket) {
-
-            // Apply the requested power to the intake motor.
-            intake.setPower(power);
-
-            // false = action complete; true = call run() again.
-            // Returning false does NOT stop the motor. Its power remains
-            // set until another command changes it or the robot is stopped.
-            return false;
-        }
     }
 }
